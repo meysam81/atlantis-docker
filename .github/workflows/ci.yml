@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Build docker
-        uses: meysam81/build-docker@4702dd58cc9a0c0499fbdfe1e1bf8c23d4bc7c8c # main
+        uses: meysam81/build-docker@6d4a370d0cf22b35eb467698607b351532b2b163 # main
         with:
           image-name: ghcr.io/meysam81/atlantis
           image-extra-tags: |
@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Build docker
-        uses: meysam81/build-docker@4702dd58cc9a0c0499fbdfe1e1bf8c23d4bc7c8c # main
+        uses: meysam81/build-docker@6d4a370d0cf22b35eb467698607b351532b2b163 # main
         with:
           image-name: ghcr.io/meysam81/atlantis
           kubescape: true
@@ -60,7 +60,7 @@ jobs:
           manifest-file: .release-please-manifest.json
       - if: steps.release-please.outputs.releases_created == 'true'
         name: Build docker
-        uses: meysam81/build-docker@4702dd58cc9a0c0499fbdfe1e1bf8c23d4bc7c8c # main
+        uses: meysam81/build-docker@6d4a370d0cf22b35eb467698607b351532b2b163 # main
         with:
           cosign: true
           image-name: ghcr.io/${{ github.repository }}
