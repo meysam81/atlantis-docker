@@ -1,91 +1,100 @@
-# Atlantis Docker
+<h1 align="center">Atlantis Docker</h1>
 
-[![GitHub Release](https://img.shields.io/github/v/release/meysam81/atlantis-docker)](https://github.com/meysam81/atlantis-docker/releases/latest)
-[![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen.svg)](https://developer.mend.io/github/meysam81/atlantis-docker)
-[![GitHub last commit](https://img.shields.io/github/last-commit/meysam81/atlantis-docker)](https://github.com/meysam81/atlantis-docker/commits/main)
-[![License](https://img.shields.io/github/license/meysam81/atlantis-docker)](https://github.com/meysam81/atlantis-docker/blob/main/LICENSE)
-[![GitHub issues](https://img.shields.io/github/issues/meysam81/atlantis-docker)](https://github.com/meysam81/atlantis-docker/issues)
-[![GitHub pull requests](https://img.shields.io/github/issues-pr/meysam81/atlantis-docker)](https://github.com/meysam81/atlantis-docker/pulls)
+<p align="center">
+  <strong>The Atlantis server image with the Terragrunt CLI added. The official Atlantis image has no Terragrunt, so Terragrunt users end up building their own; this is that image, with every tool version pinned in one Dockerfile.</strong>
+</p>
 
-Atlantis docker image with Terragrunt CLI installed.
+<p align="center">
+  <a href="https://github.com/meysam81/atlantis-docker/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/meysam81/atlantis-docker/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white&style=flat-square"></a>
+  <a href="https://github.com/meysam81/atlantis-docker/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/meysam81/atlantis-docker?label=release&logo=github&style=flat-square"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/meysam81/atlantis-docker?style=flat-square"></a>
+  <a href="https://developer.mend.io/github/meysam81/atlantis-docker"><img alt="Renovate" src="https://img.shields.io/badge/renovate-enabled-1f8b4c?logo=renovatebot&logoColor=white&style=flat-square"></a>
+  <br>
+  <a href="https://github.com/meysam81/atlantis-docker/pkgs/container/atlantis-docker"><img alt="Distroless base image" src="https://img.shields.io/badge/base-distroless-4285F4?logo=google&logoColor=white&style=flat-square"></a>
+  <a href="https://github.com/meysam81/atlantis-docker/pkgs/container/atlantis-docker"><img alt="linux/amd64 and linux/arm64" src="https://img.shields.io/badge/arch-amd64%20%7C%20arm64-2496ED?logo=linux&logoColor=white&style=flat-square"></a>
+  <a href="#verify-the-image"><img alt="Release images signed with cosign" src="https://img.shields.io/badge/signed-cosign-5b3cc4?logo=sigstore&logoColor=white&style=flat-square"></a>
+</p>
 
-<!-- START doctoc generated TOC please keep comment here to allow auto update -->
-<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+[Atlantis](https://www.runatlantis.io/) runs Terraform from pull requests. Its official image
+carries Atlantis and nothing for Terragrunt, so a team that keeps its infrastructure in Terragrunt
+has to build an image of its own. This repository builds one: Atlantis plus Terragrunt,
+[terragrunt-atlantis-config](https://github.com/transcend-io/terragrunt-atlantis-config) and
+OpenTofu, on a distroless base that runs as a non-root user.
 
-- [Atlantis Docker](#atlantis-docker)
-  - [🌟 Overview](#-overview)
-  - [🚀 Key Features](#-key-features)
-  - [Usage](#usage)
-  - [Configuration](#configuration)
-  - [Contributing](#contributing)
-  - [License](#license)
+## Quick start
 
-<!-- END doctoc generated TOC please keep comment here to allow auto update -->
-
-## 🌟 Overview
-
-This Docker image provides a comprehensive, lightweight, and secure solution
-for running Atlantis with additional infrastructure-as-code (IaC) tools.
-
-It combines Atlantis, OpenTofu, Terragrunt, and Terragrunt Atlantis Config into
-a single, streamlined container, making infrastructure management and
-automation seamless.
-
-## 🚀 Key Features
-
-- **Multi-Tool Integration**: Includes:
-
-  - Atlantis (Terraform Pull Request Automation)
-  - OpenTofu (Open Source Terraform Alternative)
-  - Terragrunt (Terraform Wrapper)
-  - Terragrunt Atlantis Config (Terragrunt Configuration Generator)
-
-- **Architecture Support**:
-
-  - Compatible with `arm64` and `amd64` architectures
-  - Dynamically detects and configures based on system architecture
-
-- **Security-Focused**:
-
-  - Uses distroless base image for minimal attack surface
-  - Implements SHA256 checksum verification for all downloaded binaries
-  - Runs with non-root permissions
-
-- **Version Flexibility**:
-  - Configurable versions for each tool via build arguments
-  - Easy to upgrade or pin to specific versions
-
-## Usage
-
-To use this image, reference it in the following format:
+Pull a release and ask it what it contains. The image has no shell, so call each binary directly:
 
 ```shell
-version=$(
-  curl -s https://api.github.com/repos/meysam81/atlantis-docker/releases/latest |
-  jq -r .tag_name
-)
-docker pull ghcr.io/meysam81/atlantis:${version}
+docker pull ghcr.io/meysam81/atlantis-docker:v<version>
+
+docker run --rm ghcr.io/meysam81/atlantis-docker:v<version> atlantis version
+docker run --rm ghcr.io/meysam81/atlantis-docker:v<version> terragrunt --version
+docker run --rm ghcr.io/meysam81/atlantis-docker:v<version> tofu version
 ```
 
-Run the Docker container with the following command:
+Output from `v0.2.8` (the newest release at the time of writing):
 
-```shell
-docker run -it ghcr.io/meysam81/atlantis:${version}
+```text
+atlantis 0.33.0 (commit: 618d5ac) (build date: 2025-02-03T20:21:04Z)
+terragrunt version v0.75.10
+OpenTofu v1.9.0
+on linux_amd64
 ```
+
+The release tag counts this repository's releases. It is not the Atlantis version: read that from
+`atlantis version`. The pinned versions are the `ARG` lines at the top of the
+[Dockerfile](Dockerfile), and Renovate is set up to propose bumps to them.
+
+## What is added to Atlantis
+
+| In the image                                                                             | Notes                                                       |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Atlantis                                                                                 | The upstream release binary, started with `atlantis server` |
+| [Terragrunt](https://terragrunt.gruntwork.io/)                                           | Calls `tofu`, which it finds on its own                     |
+| [OpenTofu](https://opentofu.org/)                                                        | There is no `terraform` binary in the image                 |
+| [terragrunt-atlantis-config](https://github.com/transcend-io/terragrunt-atlantis-config) | Generates `atlantis.yaml` from a Terragrunt tree            |
+| `git`                                                                                    | Atlantis needs it to clone your repositories                |
+
+Each binary is downloaded from its project's GitHub release and checked against the SHA-256
+checksums published with that release. The base is
+`gcr.io/distroless/base-nossl-debian12:nonroot`, so the server runs as user `65532`.
+
+## Tags and registries
+
+- `ghcr.io/meysam81/atlantis-docker:v<version>`: a release, for `linux/amd64` and `linux/arm64`,
+  signed with cosign.
+- `ghcr.io/meysam81/atlantis:latest`: the newest CI build of `main`, not the newest release.
 
 ## Configuration
 
-You can configure the Atlantis server by passing environment variables or
-mounting configuration files.
+The image starts `atlantis server`, which exits with an error until you give it a VCS user and
+token, so there is nothing to run without your own setup. Configure it with Atlantis's flags or
+`ATLANTIS_*` environment variables, as in the
+[Atlantis documentation](https://www.runatlantis.io/docs/configuring-atlantis.html).
 
-Refer to the
-[official documentation](https://www.runatlantis.io/docs/configuring-atlantis.html)
-for more details.
+The image has OpenTofu and no `terraform`, and Atlantis defaults to `terraform`: set
+`ATLANTIS_DEFAULT_TF_DISTRIBUTION=opentofu` (`--default-tf-distribution=opentofu`) to make it use
+`tofu`. Atlantis only runs Terragrunt through a
+[custom workflow](https://www.runatlantis.io/docs/custom-workflows.html) that calls it.
 
-## Contributing
+## Verify the image
 
-Contributions are welcome! Please open an issue or submit a pull request.
+Release images are signed with cosign through GitHub Actions:
 
-## License
+```shell
+cosign verify ghcr.io/meysam81/atlantis-docker:v<version> \
+  --certificate-identity-regexp "https://github\.com/meysam81/.+" \
+  --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+```
 
-This project is licensed under the [Apache License, Version 2.0](LICENSE).
+## Contributing and license
+
+To build the image or change a tool version, see [CONTRIBUTING.md](CONTRIBUTING.md). Report
+vulnerabilities privately, as [SECURITY.md](SECURITY.md) describes. The project is licensed under
+the [Apache License, Version 2.0](LICENSE).
+
+---
+
+If this image saved you from building your own, a [star](https://github.com/meysam81/atlantis-docker)
+helps other people find it.
